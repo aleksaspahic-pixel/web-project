@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../css/output.css" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+    <div id="header"></div>
+    
+    <div class=" w-full bg-slate-950 flex justify-center">
+       
+        <form action="" class="p-15 w-full h-auto text-white text-start mt-20 ml-50">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-44">
+            <div>
+            <label for="" class="pl-5 text-lg font-[arial]">Title</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-157 mt-2 p-4"><br><br>
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Year</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div class="row-span-3">
+            <label for="" class="text-lg pl-5 font-[arial]">Summary</label><br>
+            <textarea rows="5" class="bg-slate-800 outline-2 rounded-2xl h-62 w-157 mt-2 p-4"></textarea><br><br>
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Duration</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Genres</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Dates</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div class="row-span-3 grid grid-cols-2 justify-start">
+                <img src="/Frontend/static assets/IMGNotFound.jpg" class="rounded-lg size-70" alt="">
+                <img src="/Frontend/static assets/IMGNotFound.jpg" class="mr-30000 rounded-lg size-70" alt="">
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Times</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div>
+            <label for="" class="text-lg pl-5 font-[arial]">Price</label><br>
+            <input type="text" class="bg-slate-800 outline-2 rounded-full h-12 w-120 mt-2 p-4"><br><br>
+            </div>
+            <div class="flex justify-center w-120 mt-5">
+                <button class="rounded-full bg-red-500 hover:bg-red-700 outline-2 text-white font-bold w-80 h-12 text-center">ADD</button> 
+            </div> 
+  
+        </div>    
+        </form>
+
+    </div>
+
+    <div id="footer"></div>
+    <script>
+        fetch('header.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+        fetch('Footer.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('footer').innerHTML = data;
+        });
+    </script>
+</body>
+</html>

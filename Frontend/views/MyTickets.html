@@ -1,0 +1,35 @@
+<section class="bg-slate-950 text-slate-100 font-[ARIAL] pt-45 px-5 py-20" style="min-height: 100vh;">
+    <div class="w-full mx-auto" style="max-width: 1000px;">
+        <h1 class="text-4xl font-black mb-8">My Tickets</h1>
+        <p id="my-tickets-status" class="text-slate-300 mb-6" role="status" aria-live="polite">Loading tickets...</p>
+
+        <div id="my-tickets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-7"></div>
+
+        <template id="my-ticket-template">
+            <article class="bg-slate-900 p-7 rounded-2xl">
+                <div class="flex justify-between gap-4">
+                    <p class="text-slate-400 text-xs" data-ticket-id></p>
+                    <p class="text-slate-300 text-xs" data-ticket-price></p>
+                </div>
+                <h2 class="font-bold text-2xl mt-3" data-ticket-title></h2>
+                <div class="grid grid-cols-2 gap-4 mt-5">
+                    <div>
+                        <p class="text-slate-400 text-xs">Screening date</p>
+                        <p class="font-bold" data-ticket-date></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs">Time</p>
+                        <p class="font-bold" data-ticket-time></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs">Seat</p>
+                        <p class="text-2xl font-bold" data-ticket-seat></p>
+                    </div>
+                </div>
+                <button type="button" class="bg-red-500 hover:bg-red-700 rounded-full font-bold w-full h-12 mt-5 text-white" data-ticket-cancel>Cancel ticket</button>
+            </article>
+        </template>
+
+        <a href="#/" class="inline-block rounded-full bg-red-500 hover:bg-red-700 text-white font-bold px-10 py-3 mt-8">Browse movies</a>
+    </div>
+</section>

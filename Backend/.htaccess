@@ -1,0 +1,22 @@
+Options -Indexes
+
+RewriteEngine On
+
+# Preserve authorization headers
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+RewriteBase /Web-Project-Final/Backend/
+
+# Protect internal backend directories
+RewriteRule ^(config|logs|AppLayer|Controllers|middleware|Utils)(/|$) - [F,L,NC]
+
+# Protect sensitive files
+<FilesMatch "(?i)^(\..*|composer\.(json|lock)|.*\.(log|sql|ini|bak))$">
+    Require all denied
+</FilesMatch>
+
+# Route API requests through FlightPHP
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+RewriteRule ^(.*)$ Index.php [QSA,L]

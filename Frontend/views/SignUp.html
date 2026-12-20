@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../css/output.css" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="w-full h-screen text-slate-50">
+            <img class="size-full" src="/Frontend/static assets/SignUp.jpg" alt="">
+            <div class="bg-black/40 absolute inset-0"></div>
+            <div class="absolute inset-0 mt-40 ml-167 rounded-2xl h-170 w-140 bg-slate-950">
+                <H1 class="font-black text-4xl text-center font-[arial] mt-10">SIGN UP</H1>
+                <form id="signup-form" action="" class="p-15 text-center">
+                    <label for="signup-Name" class="pr-50"> First Name </label><br>
+                    <input id="signup-Name" name="Name" type="text" autocomplete="given-name" required class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-Surname" class="pr-50"> Last Name </label><br>
+                    <input id="signup-Surname" name="Surname" type="text" autocomplete="family-name" required class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-Username" class="pr-50"> Username </label><br>
+                    <input id="signup-Username" name="Username" type="text" autocomplete="username" required class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-E_mail" class="pr-57"> E-mail </label><br>
+                    <input id="signup-E_mail" name="E_mail" type="email" autocomplete="email" required class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-Phone" class="pr-50"> Phone </label><br>
+                    <input id="signup-Phone" name="Phone" type="tel" autocomplete="tel" maxlength="30" required class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-Password" class="pr-52"> Password </label><br>
+                    <input id="signup-Password" name="Password" type="password" autocomplete="new-password" required minlength="8" class="bg-slate-700 rounded-md w-70"><br><br>
+                    <label for="signup-ConfirmPassword" class="pr-37"> Confirm Password </label><br>
+                    <input id="signup-ConfirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" required minlength="8" class="bg-slate-700 rounded-md w-70"><br><br>
+                    <button type="submit" class="bg-red-500 mt-3 rounded-full font-bold p-4 w-40 hover:bg-red-700 transition-opacity duration-300 outline-2"> Register </button>
+                </form>
+            </div>    
+    </div>
+
+
+    <div id="footer"></div>
+    <script>
+        fetch('header.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+        fetch('Footer.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('footer').innerHTML = data;
+        });
+    </script>
+</body>
+</html>

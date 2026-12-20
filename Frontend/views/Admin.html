@@ -1,0 +1,114 @@
+<section class="bg-slate-950 text-slate-100 font-[ARIAL] pt-45 px-5 py-20"
+         style="min-height: 100vh;">
+
+    <div class="w-full mx-auto" style="max-width: 1350px;">
+
+        <h1 class="text-4xl font-black mb-8">
+            Management
+        </h1>
+
+        <div class="flex gap-4 items-center mb-6"
+             style="flex-wrap: wrap;">
+
+            <select id="admin-resource"
+                    class="bg-slate-800 rounded-md h-12 p-3">
+
+                <option value="movies">Movies</option>
+                <option value="screenings">Screenings</option>
+                <option value="cinemas">Cinemas</option>
+                <option value="auditoriums">Auditoriums</option>
+                <option value="seats">Seats</option>
+                <option value="staff">Staff</option>
+                <option value="users">Customers</option>
+                <option value="tickets">Tickets</option>
+
+            </select>
+
+            <input id="admin-search"
+                   class="bg-slate-800 rounded-md h-12 p-3"
+                   placeholder="Search records">
+
+            <button type="button"
+                    id="admin-add"
+                    class="bg-red-500 hover:bg-red-700 rounded-full font-bold px-10 h-12">
+
+                Add new
+
+            </button>
+
+        </div>
+
+        <p id="admin-status"
+           class="text-slate-300 mb-6"
+           role="status"
+           aria-live="polite">
+        </p>
+
+        <form id="admin-editor"
+              class="bg-slate-900 rounded-2xl p-7 mb-8"
+              hidden>
+
+            <h2 id="admin-editor-title"
+                class="text-2xl font-bold mb-4">
+            </h2>
+
+            <div id="admin-fields"
+                 class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            </div>
+
+            <div class="flex gap-4 mt-5">
+
+                <button type="submit"
+                        class="bg-red-500 hover:bg-red-700 rounded-full px-10 h-12 font-bold">
+
+                    Save
+
+                </button>
+
+                <button type="button"
+                        id="admin-cancel"
+                        class="bg-slate-700 rounded-full px-10 h-12 font-bold">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+        </form>
+
+        <div class="bg-slate-900 rounded-2xl p-4"
+             style="overflow-x: auto;">
+
+            <table class="w-full"
+                   style="border-collapse: collapse; text-align: left;">
+
+                <thead id="admin-head"></thead>
+
+                <tbody id="admin-body"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="flex gap-4 items-center justify-center mt-5">
+
+            <button id="admin-prev"
+                    type="button"
+                    class="bg-slate-700 rounded-md p-3">
+                Previous
+            </button>
+
+            <span id="admin-pages"></span>
+
+            <button id="admin-next"
+                    type="button"
+                    class="bg-slate-700 rounded-md p-3">
+                Next
+            </button>
+
+        </div>
+
+    </div>
+
+</section>

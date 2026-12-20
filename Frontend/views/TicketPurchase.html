@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../css/output.css" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+    <div id="header"></div>
+    <div class="h-screen w-full bg-slate-900 flex justify-center items-center font-[ARIAL]">
+        <div class="h-2/3 w-2/9 bg-slate-950/85 flex p-9 rounded-4xl text-white">
+            <div class="justify-start grid grid-cols-1 ">
+                <h1 class="font-black text-2xl">
+                    BOOKING DETAILS
+                </h1>
+                <h6 class="pt-5">
+                    Movie title
+                </h6>
+                <h6 class="text-xl">
+                    Spiderman: Brand New Day
+                </h6 >
+                <div class="grid grid-cols-2 mt-5">
+                    <h6>
+                        Date
+                    </h6>
+                    <h3 class="text-end">
+                        Hours
+                    </h3>
+                    <h6 class="text-xl">
+                        MON, 23 Oct 2026 
+                    </h6>
+                    <h3 class="text-end text-xl">
+                        20:45
+                    </h3>
+                </div>
+                <h6 class="mt-5">
+                    Tickets
+                </h6>
+                <h3 class="text-xl">
+                    A7, A8, A9                                   
+                </h3>
+                <h1 class="text-lg mt-5">Transaction Detail</h1>
+                <div class="grid grid-cols-2">
+                    
+                    <h1>Seats</h1>
+                    <h1 class="text-end">10 BAM  X 3</h1>
+                    
+                    <h1>Tax(15%)</h1>
+                    <h1 class="text-end">1,50 BAM X 3 </h1>
+                </div>
+                <br><hr>
+                <div class="grid grid-cols-2 py-3">
+                    <h1 class="text-xl">Total Payment</h1>
+                    <h1 class="text-end font-bold text-2xl">34,50 BAM</h1>
+                </div>
+                <hr>
+
+                <a href="#/"><button class="bg-red-500 mt-7 rounded-full text-xl font-bold p-4 w-88 hover:bg-red-700 transition-opacity duration-300 outline-2"> Confirm Purchase</button></a>
+            </div>
+            <div class="">
+
+
+            </div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+    <script>
+        fetch('header.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+        fetch('Footer.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('footer').innerHTML = data;
+        });
+    </script>
+</body>
+</html>

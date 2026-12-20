@@ -1,0 +1,23 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Sensitive configuration
+/Backend/config/Config.php
+.env
+.env.*
+!.env.example
+
+# Application logs
+*.log
+/Backend/logs/*
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+/my-project/
