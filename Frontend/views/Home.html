@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../css/output.css" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+    <div id="header"></div>
+
+<div id="movie-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-slate-950 pt-45 px-20 text-slate-100 font-[ARIAL] font-bold text-xl">        
+        
+        <div class="text-start h-200 w-100 object-fill relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/HungerGames.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>
+        </div>
+
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/AnimalFarm.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+
+        <div class="text-center h-full w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/Avengers.jpeg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/CatinTheHat.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+        
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/DUNE3.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+        
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/hailMary.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+        
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/Rocky.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>        
+        </div>
+        
+        <div class="text-center h-200 w-100 relative">
+            <a href="#/MovieDetail">
+            <img class="hover:outline-2 outline-red-500 rounded-md w-100 h-140" src="/Frontend/static assets/Spiderman.jpg" alt="">
+            <div class="flex">
+            <H1 class="pt-2">The Hunger Games</H1>
+            <p class="right-0 text-xs text-slate-400 pt-4 pl-40">131 min</p>
+           </div>
+            <div class="absolute hover:bg-slate-950/50 bg-slate-950/0 inset-0 transition-opacity duration-300 hover:outline-3 outline-red-500 h-140 rounded-md"></div>
+           </a>  
+        </div>
+    </div>
+
+    <div id="footer"></div>
+    <script>
+        fetch('/Frontend/views/header.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+        fetch('Footer.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('footer').innerHTML = data;
+        });
+    </script>
+    <script src="/Frontend/js/router.js"></script>
+</body>
+</html>

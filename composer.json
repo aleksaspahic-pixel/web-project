@@ -1,0 +1,19 @@
+{
+    "name": "test/web-project",
+    "autoload": {
+        "psr-4": {
+            "Test\\WebProject\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Aleksa555333",
+            "email": "dustkiller0504@gmail.com"
+        }
+    ],
+    "require": {
+        "monolog/monolog": "^3.14",
+        "firebase/php-jwt": "^7.3",
+        "flightphp/core": "^3.19"
+    }
+}

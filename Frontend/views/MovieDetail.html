@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../css/output.css" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="dark:bg-slate-950 w-full h-screen dark:text-slate-50">
+        <img class="top-20 w-full mask-b-from-50% mask-b-to-100% relative" style="height: 640px; object-fit: cover; object-position: center;" src="" alt="Base">
+        <img class="w-80 h-115 absolute inset-0 mt-40 ml-20 rounded-xl shadow-2xl shadow-slate-950" src="" alt="Overlay">
+        <p class="font-[impact] absolute inset-0 pt-140 text-6xl pl-110"> Avengers: DOOMSDAY</p>
+        
+        <div>
+            <div class="mt-70 ml-300 text-center absolute inset-0 w-150 h-50 gap-7 flex font-bold">
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 size-25 shadow-2xl shadow-slate-950">8 Dec <br> Tue </button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 size-25 shadow-2xl shadow-slate-950">8 Dec <br> Tue </button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 size-25 shadow-2xl shadow-slate-950">8 Dec <br> Tue </button>
+            </div>
+            <div class="mt-110 ml-300 text-center absolute inset-0 w-150 h-50 gap-7 flex font-bold">
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 w-25 h-12 shadow-2xl shadow-slate-950 flex items-center pl-7">17:30</button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 w-25 h-12 shadow-2xl shadow-slate-950 flex items-center pl-7">17:30</button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 w-25 h-12 shadow-2xl shadow-slate-950 flex items-center pl-7">17:30</button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 w-25 h-12 shadow-2xl shadow-slate-950 flex items-center pl-7">17:30</button>
+                <button class="bg-slate-800/90 hover:bg-red-500 outline-2 rounded-xl p-5 inset-0 w-25 h-12 shadow-2xl shadow-slate-950 flex items-center pl-7">17:30</button>
+            </div>
+            <div class="ml-400 mt-135 absolute inset-0">
+                <h1 class="text-red-500 text-6xl font-[impact]">7.20 KM</h1>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-5 ">
+            <div class="pl-20 pr-10 pt-7 w-auto h-auto col-span-3">
+                <p class="text-slate-300">Lorem ipsum dolor sit amet consectetur adipisicing elit. Magnam dolores reprehenderit placeat reiciendis porro! Magnam, enim quae expedita praesentium debitis laborum, rem est quaerat, magni error perferendis ipsam nihil quisquam? Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur fuga neque tenetur, odio possimus qui. Optio natus et iure expedita quia alias mollitia sit maxime, enim voluptatem necessitatibus, dicta commodi! Lorem ipsum, dolor sit amet consectetur adipisicing elit. Assumenda vero blanditiis tempore dolor excepturi repellat eligendi! Placeat nemo delectus, odit quam illo possimus laboriosam soluta debitis, libero nihil mollitia molestiae.</p>
+                <a href="#/SeatSelection"><button class="absolute mt-8 dark:bg-red-500 rounded-full font-bold w-60 h-12 dark:hover:bg-red-700">Buy ticket</button></a>
+            </div>
+            <div class=" border-l w-180 border-slate-300 p-8 text-lg">
+                <div class="grid grid-cols-2 ml-5 font-bold ">
+                    <p>2026</p>
+                    <p class="text-center pr-35">121 min</p>
+                    <p class="col-span-3 text-justify pt-5">Action Drama Sci-Fi</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <div id="footer"></div>
+    <script>
+        fetch('header.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('header').innerHTML = data;
+        });
+        fetch('Footer.html')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('footer').innerHTML = data;
+        });
+    </script>
+</body>
+</html>

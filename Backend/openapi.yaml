@@ -1,0 +1,3323 @@
+# MULTIPLEX Cinema API - OpenAPI 3.0.3
+# Copy this file into Backend/openapi.yaml.
+openapi: 3.0.3
+info:
+  title: MULTIPLEX Cinema API
+  version: 1.0.0
+  description: REST API for the MULTIPLEX Cinema application. All 57 operations are documented from the
+    FlightPHP route files and controllers. Public routes require no token. Protected routes require a
+    JWT obtained from POST /api/auth/login; manager routes require a staff account with Job_Title Manager.
+    Swagger Authorize accepts the token alone, without the Bearer prefix. Examples are illustrative; replace
+    credentials and IDs with your own local test values. Write requests change the database. Some catalogue
+    create-field requirements and external search/import payload details are inferred from the database
+    schema and available controller code.
+servers:
+  - url: http://localhost/Web-Project-Final/Backend
+    description: Local XAMPP development server
+tags:
+  - name: Authentication
+    description: Customer registration and customer/staff login
+  - name: Users
+    description: Customer accounts, profiles and passwords
+  - name: Movies
+    description: Movie catalogue and management
+  - name: Cinemas
+    description: Cinema locations and management
+  - name: Auditoriums
+    description: Auditoriums within cinemas
+  - name: Screenings
+    description: Scheduled movie screenings
+  - name: Seats
+    description: Auditorium seats and premium seats
+  - name: Tickets
+    description: Occupied seats, purchasing and cancellation
+  - name: Staff
+    description: Manager-only staff management
+  - name: External
+    description: OMDb movie search, details and import
+paths:
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Log in as customer or staff
+      operationId: login
+      description: 'Access: Public. Enter the plaintext password, not its database hash. Use type staff
+        for a manager or staff account. Copy data.token into Authorize.'
+      security: []
+      x-access: Public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid email or password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a customer
+      operationId: registerCustomer
+      description: 'Access: Public. Creates a customer account and returns a JWT and public customer profile.'
+      security: []
+      x-access: Public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/users:
+    get:
+      tags:
+        - Users
+      summary: Get all customers
+      operationId: getUsers
+      description: 'Access: Manager only. Password hashes are not included.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                required:
+                  - success
+                  - data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get a customer by ID
+      operationId: getUserById
+      description: 'Access: Account owner or manager.'
+      security:
+        - bearerAuth: []
+      x-access: Account owner or manager
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Users
+      summary: Delete your account
+      operationId: deleteUser
+      description: 'Access: Account owner only.'
+      security:
+        - bearerAuth: []
+      x-access: Account owner only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/users/{id}/password:
+    put:
+      tags:
+        - Users
+      summary: Change your password
+      operationId: changeUserPassword
+      description: 'Access: Account owner only. Requires the current password and a new password at least
+        eight characters long.'
+      security:
+        - bearerAuth: []
+      x-access: Account owner only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/users/{id}/profile:
+    put:
+      tags:
+        - Users
+      summary: Update a customer profile
+      operationId: updateUserProfile
+      description: 'Access: Account owner only.'
+      security:
+        - bearerAuth: []
+      x-access: Account owner only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/movies:
+    get:
+      tags:
+        - Movies
+      summary: Get all movies
+      operationId: getMovies
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Movie'
+                required:
+                  - success
+                  - data
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Movies
+      summary: Create movie
+      operationId: createMovie
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMovieRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/movies/genre:
+    get:
+      tags:
+        - Movies
+      summary: Find movies by genre
+      operationId: getMoviesByGenre
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: genre
+          in: query
+          required: false
+          description: Filter by genre.
+          schema:
+            type: string
+            example: Action
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Movie'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/movies/title:
+    get:
+      tags:
+        - Movies
+      summary: Find movies by title
+      operationId: getMoviesByTitle
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: title
+          in: query
+          required: false
+          description: Filter by title.
+          schema:
+            type: string
+            example: The Matrix
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Movie'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/movies/{id}:
+    get:
+      tags:
+        - Movies
+      summary: Get movie by ID
+      operationId: getMovieById
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Movie'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Movies
+      summary: Update movie
+      operationId: updateMovie
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMovieRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Movies
+      summary: Delete movie
+      operationId: deleteMovie
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/cinemas:
+    get:
+      tags:
+        - Cinemas
+      summary: Get all cinemas
+      operationId: getCinemas
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cinema'
+                required:
+                  - success
+                  - data
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Cinemas
+      summary: Create cinema
+      operationId: createCinema
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCinemaRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/cinemas/city:
+    get:
+      tags:
+        - Cinemas
+      summary: Find cinemas by city
+      operationId: getCinemasByCity
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: city
+          in: query
+          required: false
+          description: Filter by city.
+          schema:
+            type: string
+            example: Example City
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cinema'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/cinemas/{id}:
+    get:
+      tags:
+        - Cinemas
+      summary: Get cinema by ID
+      operationId: getCinemaById
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/Cinema'
+                      - type: boolean
+                        enum:
+                          - false
+                    description: A record if found, or false if no record exists.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Cinemas
+      summary: Update cinema
+      operationId: updateCinema
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCinemaRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Cinemas
+      summary: Delete cinema
+      operationId: deleteCinema
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auditoriums:
+    get:
+      tags:
+        - Auditoriums
+      summary: Get all auditoriums
+      operationId: getAuditoriums
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Auditorium'
+                required:
+                  - success
+                  - data
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Auditoriums
+      summary: Create auditorium
+      operationId: createAuditorium
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAuditoriumRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auditoriums/{id}:
+    get:
+      tags:
+        - Auditoriums
+      summary: Get auditorium by ID
+      operationId: getAuditoriumById
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/Auditorium'
+                      - type: boolean
+                        enum:
+                          - false
+                    description: A record if found, or false if no record exists.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Auditoriums
+      summary: Update auditorium
+      operationId: updateAuditorium
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAuditoriumRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Auditoriums
+      summary: Delete auditorium
+      operationId: deleteAuditorium
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auditoriums/cinema/{cinemaId}:
+    get:
+      tags:
+        - Auditoriums
+      summary: Get auditoriums by cinema
+      operationId: getAuditoriumsByCinema
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: cinemaId
+          in: path
+          required: true
+          description: cinemaId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Auditorium'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/screenings:
+    get:
+      tags:
+        - Screenings
+      summary: Get all screenings
+      operationId: getScreenings
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Screening'
+                required:
+                  - success
+                  - data
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Screenings
+      summary: Create screening
+      operationId: createScreening
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScreeningRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/screenings/date:
+    get:
+      tags:
+        - Screenings
+      summary: Get screenings by date
+      operationId: getScreeningsByDate
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: Screening date in YYYY-MM-DD format.
+          schema:
+            type: string
+            format: date
+            example: '2027-01-10'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Screening'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/screenings/{id}:
+    get:
+      tags:
+        - Screenings
+      summary: Get screening by ID
+      operationId: getScreeningById
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/Screening'
+                      - type: boolean
+                        enum:
+                          - false
+                    description: A record if found, or false if no record exists.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Screenings
+      summary: Update screening
+      operationId: updateScreening
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateScreeningRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/ScreeningConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Screenings
+      summary: Delete screening
+      operationId: deleteScreening
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/ScreeningConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/screenings/auditorium/{auditoriumId}:
+    get:
+      tags:
+        - Screenings
+      summary: Get screenings by auditorium
+      operationId: getScreeningsByAuditorium
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: auditoriumId
+          in: path
+          required: true
+          description: auditoriumId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Screening'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/screenings/movie/{movieId}:
+    get:
+      tags:
+        - Screenings
+      summary: Get screenings by movie
+      operationId: getScreeningsByMovie
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: movieId
+          in: path
+          required: true
+          description: movieId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Screening'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/seats:
+    get:
+      tags:
+        - Seats
+      summary: Get all seats
+      operationId: getSeats
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Seat'
+                required:
+                  - success
+                  - data
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Seats
+      summary: Create seat
+      operationId: createSeat
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSeatRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/ScreeningConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/seats/{id}:
+    get:
+      tags:
+        - Seats
+      summary: Get seat by ID
+      operationId: getSeatById
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/Seat'
+                      - type: boolean
+                        enum:
+                          - false
+                    description: A record if found, or false if no record exists.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Seats
+      summary: Update seat
+      operationId: updateSeat
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSeatRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Seats
+      summary: Delete seat
+      operationId: deleteSeat
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/seats/auditorium/{auditoriumId}:
+    get:
+      tags:
+        - Seats
+      summary: Get seats by auditorium
+      operationId: getSeatsByAuditorium
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: auditoriumId
+          in: path
+          required: true
+          description: auditoriumId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Seat'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/seats/premium/{auditoriumId}:
+    get:
+      tags:
+        - Seats
+      summary: Get premium seats by auditorium
+      operationId: getPremiumSeats
+      description: 'Access: Public.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: auditoriumId
+          in: path
+          required: true
+          description: auditoriumId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Seat'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tickets:
+    get:
+      tags:
+        - Tickets
+      summary: Get all tickets
+      operationId: getTickets
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ticket'
+                required:
+                  - success
+                  - data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Tickets
+      summary: Purchase one or more tickets
+      operationId: purchaseTicket
+      description: >
+        Customer-only endpoint. Purchases up to eight
+        seats in one transaction. The backend calculates
+        a 15% surcharge for premium seats and applies
+        17% tax to the resulting ticket price.
+        The final price is stored in the database.
+        Booked seats return HTTP 409 Conflict.
+      security:
+        - bearerAuth: []
+      x-access: Customer only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicketRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/SeatConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tickets/my-tickets:
+    get:
+      tags:
+        - Tickets
+      summary: Get my tickets
+      operationId: getMyTickets
+      description: 'Access: Customer only. Customer ID is read from the JWT; no customer ID parameter
+        is required.'
+      security:
+        - bearerAuth: []
+      x-access: Customer only
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ticket'
+                required:
+                  - success
+                  - data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tickets/{id}:
+    get:
+      tags:
+        - Tickets
+      summary: Get a ticket by ID
+      operationId: getTicketById
+      description: 'Access: Ticket owner or manager.'
+      security:
+        - bearerAuth: []
+      x-access: Ticket owner or manager
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Ticket'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Tickets
+      summary: Cancel your ticket
+      operationId: cancelTicket
+      description: 'Access: Customer and ticket owner only.'
+      security:
+        - bearerAuth: []
+      x-access: Customer and ticket owner only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tickets/screening/{screeningId}:
+    get:
+      tags:
+        - Tickets
+      summary: Get occupied seats for a screening
+      operationId: getOccupiedSeats
+      description: 'Access: Authenticated customer or staff. Returns only booked row and seat numbers.
+        No customer or ticket details are returned.'
+      security:
+        - bearerAuth: []
+      x-access: Authenticated customer or staff
+      parameters:
+        - name: screeningId
+          in: path
+          required: true
+          description: screeningId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OccupiedSeat'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/staff:
+    get:
+      tags:
+        - Staff
+      summary: Get all staff members
+      operationId: getStaff
+      description: 'Access: Manager only. Password hashes are not included.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Staff'
+                required:
+                  - success
+                  - data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Staff
+      summary: Create a staff member
+      operationId: createStaff
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/staff/{id}:
+    get:
+      tags:
+        - Staff
+      summary: Get staff member by ID
+      operationId: getStaffById
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/Staff'
+                      - type: boolean
+                        enum:
+                          - false
+                    description: A record if found, or false if no record exists.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Staff
+      summary: Update staff details
+      operationId: updateStaff
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStaffRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Staff
+      summary: Delete a staff member
+      operationId: deleteStaff
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/staff/cinema/{cinemaId}:
+    get:
+      tags:
+        - Staff
+      summary: Get staff by cinema
+      operationId: getStaffByCinema
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: cinemaId
+          in: path
+          required: true
+          description: cinemaId database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Staff'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/staff/{id}/password:
+    put:
+      tags:
+        - Staff
+      summary: Reset a staff password
+      operationId: resetStaffPassword
+      description: 'Access: Manager only.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id database identifier
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetStaffPasswordRequest'
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/external/import:
+    post:
+      tags:
+        - External
+      summary: Import a movie from OMDb
+      operationId: importExternalMovie
+      description: 'Access: Manager only. Fetches a movie by IMDb ID and saves it to the local movie catalogue.'
+      security:
+        - bearerAuth: []
+      x-access: Manager only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportMovieRequest'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    description: Result returned by the import service; the exact payload depends on the
+                      current service implementation.
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/ScreeningConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/external/search:
+    get:
+      tags:
+        - External
+      summary: Search OMDb by movie title
+      operationId: searchExternalMovies
+      description: 'Access: Public. The backend calls OMDb. The search response is described flexibly
+        because the latest external service implementation was not supplied.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: title
+          in: query
+          required: true
+          description: Filter by title.
+          schema:
+            type: string
+            example: The Matrix
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/OMDbSearchResult'
+                      - type: array
+                        items:
+                          $ref: '#/components/schemas/OMDbSearchItem'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/external/{imdbId}:
+    get:
+      tags:
+        - External
+      summary: Get OMDb movie details
+      operationId: getExternalMovieDetails
+      description: 'Access: Public. Returns the original OMDb movie fields within the normal API response
+        envelope.'
+      security: []
+      x-access: Public
+      parameters:
+        - name: imdbId
+          in: path
+          required: true
+          description: IMDb title identifier
+          schema:
+            type: string
+            description: IMDb title identifier.
+            example: tt0133093
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/OMDbMovieDetails'
+                required:
+                  - success
+                  - data
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Paste the token returned in data.token by a successful login. Do not include Bearer
+        or quotes.
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+            - false
+          example: false
+        message:
+          type: string
+          example: An error occurred.
+      required:
+        - success
+        - message
+    MutationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+          example: true
+        data:
+          type: boolean
+          example: true
+      required:
+        - success
+        - data
+    User:
+      type: object
+      properties:
+        UsersID:
+          type: integer
+          minimum: 1
+          example: 1
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_customer
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: customer@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+      required:
+        - UsersID
+        - Name
+        - Surname
+        - Username
+        - E_mail
+        - Phone
+    Staff:
+      type: object
+      properties:
+        StaffID:
+          type: integer
+          minimum: 1
+          example: 1
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_staff
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: staff@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+        Job_Title:
+          type: string
+          maxLength: 80
+          example: Ticket Agent
+      required:
+        - StaffID
+        - CinemasID
+        - Name
+        - Surname
+        - Username
+        - E_mail
+        - Phone
+        - Job_Title
+    RegisterRequest:
+      type: object
+      properties:
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_customer
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: customer@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+        Password:
+          type: string
+          format: password
+          writeOnly: true
+          example: ReplaceWithYourPassword
+      required:
+        - Name
+        - Surname
+        - Username
+        - E_mail
+        - Phone
+        - Password
+      additionalProperties: false
+      description: Customer registration. Enter your own plain-text password; the backend hashes it.
+    LoginRequest:
+      type: object
+      properties:
+        E_mail:
+          type: string
+          format: email
+          example: customer@example.com
+        Password:
+          type: string
+          format: password
+          writeOnly: true
+          example: ReplaceWithYourPassword
+        type:
+          type: string
+          enum:
+            - user
+            - staff
+          default: user
+          description: Use user for a customer account or staff for a staff/manager account.
+          example: user
+      required:
+        - E_mail
+        - Password
+      additionalProperties: false
+    UpdateProfileRequest:
+      type: object
+      properties:
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_customer
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: customer@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+      additionalProperties: false
+      description: Supply only the profile fields you want to change. Password changes use the dedicated
+        password route.
+    ChangePasswordRequest:
+      type: object
+      properties:
+        CurrentPassword:
+          type: string
+          format: password
+          writeOnly: true
+          example: ReplaceWithCurrentPassword
+        NewPassword:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          example: ReplaceWithNewPassword
+      required:
+        - CurrentPassword
+        - NewPassword
+      additionalProperties: false
+    CreateStaffRequest:
+      type: object
+      properties:
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_staff
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: staff@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+        Job_Title:
+          type: string
+          maxLength: 80
+          example: Ticket Agent
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          example: ReplaceWithNewPassword
+      required:
+        - CinemasID
+        - Name
+        - Surname
+        - Username
+        - E_mail
+        - Phone
+        - Job_Title
+        - password
+      additionalProperties: false
+      description: The password field is lowercase for staff creation.
+    UpdateStaffRequest:
+      type: object
+      properties:
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Name:
+          type: string
+          maxLength: 80
+          example: Alex
+        Surname:
+          type: string
+          maxLength: 80
+          example: Example
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_staff
+        E_mail:
+          type: string
+          format: email
+          maxLength: 150
+          example: staff@example.com
+        Phone:
+          type: string
+          maxLength: 30
+          nullable: true
+          example: '061123456'
+        Job_Title:
+          type: string
+          maxLength: 80
+          example: Ticket Agent
+      additionalProperties: false
+      description: Supply fields to change; use the separate password endpoint for password resets.
+    ResetStaffPasswordRequest:
+      type: object
+      properties:
+        NewPassword:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          example: ReplaceWithNewPassword
+      required:
+        - NewPassword
+      additionalProperties: false
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+          example: true
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Copy only the JWT value into Swagger Authorize.
+              example: YOUR_JWT_TOKEN
+            user:
+              oneOf:
+                - $ref: '#/components/schemas/User'
+                - $ref: '#/components/schemas/Staff'
+          required:
+            - token
+            - user
+      required:
+        - success
+        - data
+    RegisterResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+          example: true
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              example: YOUR_JWT_TOKEN
+            user:
+              $ref: '#/components/schemas/User'
+          required:
+            - token
+            - user
+      required:
+        - success
+        - data
+    Movie:
+      type: object
+      properties:
+        MoviesID:
+          type: integer
+          minimum: 1
+          example: 1
+        Title:
+          type: string
+          maxLength: 150
+          example: Documentation Test Movie
+        Producer:
+          type: string
+          maxLength: 150
+          example: Example Director
+        Actors:
+          type: string
+          nullable: true
+          example: Example Actor
+        Description:
+          type: string
+          nullable: true
+          example: A movie used for local testing.
+        Genre:
+          type: string
+          maxLength: 100
+          example: Action
+        Duration:
+          type: integer
+          minimum: 1
+          description: Duration in minutes.
+          example: 120
+      required:
+        - MoviesID
+        - Title
+        - Producer
+        - Actors
+        - Description
+        - Genre
+        - Duration
+    CreateMovieRequest:
+      type: object
+      properties:
+        Title:
+          type: string
+          maxLength: 150
+          example: Documentation Test Movie
+        Producer:
+          type: string
+          maxLength: 150
+          example: Example Director
+        Actors:
+          type: string
+          nullable: true
+          example: Example Actor
+        Description:
+          type: string
+          nullable: true
+          example: A movie used for local testing.
+        Genre:
+          type: string
+          maxLength: 100
+          example: Action
+        Duration:
+          type: integer
+          minimum: 1
+          description: Duration in minutes.
+          example: 120
+      required:
+        - Title
+        - Producer
+        - Actors
+        - Description
+        - Genre
+        - Duration
+      additionalProperties: false
+      description: Create request using database field names. The generated ID is omitted.
+    UpdateMovieRequest:
+      type: object
+      properties:
+        Title:
+          type: string
+          maxLength: 150
+          example: Documentation Test Movie
+        Producer:
+          type: string
+          maxLength: 150
+          example: Example Director
+        Actors:
+          type: string
+          nullable: true
+          example: Example Actor
+        Description:
+          type: string
+          nullable: true
+          example: A movie used for local testing.
+        Genre:
+          type: string
+          maxLength: 100
+          example: Action
+        Duration:
+          type: integer
+          minimum: 1
+          description: Duration in minutes.
+          example: 120
+      additionalProperties: false
+      description: Supply only the fields to update.
+    Cinema:
+      type: object
+      properties:
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        city:
+          type: string
+          maxLength: 100
+          example: Example City
+        Address:
+          type: string
+          maxLength: 200
+          example: 1 Example Street
+        Director:
+          type: string
+          maxLength: 120
+          nullable: true
+          example: Example Director
+        Num_Of_Auditoriums:
+          type: integer
+          minimum: 0
+          example: 4
+      required:
+        - CinemasID
+        - city
+        - Address
+        - Director
+        - Num_Of_Auditoriums
+    CreateCinemaRequest:
+      type: object
+      properties:
+        city:
+          type: string
+          maxLength: 100
+          example: Example City
+        Address:
+          type: string
+          maxLength: 200
+          example: 1 Example Street
+        Director:
+          type: string
+          maxLength: 120
+          nullable: true
+          example: Example Director
+        Num_Of_Auditoriums:
+          type: integer
+          minimum: 0
+          example: 4
+      required:
+        - city
+        - Address
+        - Director
+        - Num_Of_Auditoriums
+      additionalProperties: false
+      description: Create request using database field names. The generated ID is omitted.
+    UpdateCinemaRequest:
+      type: object
+      properties:
+        city:
+          type: string
+          maxLength: 100
+          example: Example City
+        Address:
+          type: string
+          maxLength: 200
+          example: 1 Example Street
+        Director:
+          type: string
+          maxLength: 120
+          nullable: true
+          example: Example Director
+        Num_Of_Auditoriums:
+          type: integer
+          minimum: 0
+          example: 4
+      additionalProperties: false
+      description: Supply only the fields to update.
+    Auditorium:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Auditorium_No:
+          type: integer
+          minimum: 1
+          example: 8
+      required:
+        - AuditoriumsID
+        - CinemasID
+        - Auditorium_No
+    CreateAuditoriumRequest:
+      type: object
+      properties:
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Auditorium_No:
+          type: integer
+          minimum: 1
+          example: 8
+      required:
+        - CinemasID
+        - Auditorium_No
+      additionalProperties: false
+      description: Create request using database field names. The generated ID is omitted.
+    UpdateAuditoriumRequest:
+      type: object
+      properties:
+        CinemasID:
+          type: integer
+          minimum: 1
+          example: 1
+        Auditorium_No:
+          type: integer
+          minimum: 1
+          example: 8
+      additionalProperties: false
+      description: Supply only the fields to update.
+    Screening:
+      type: object
+      properties:
+        ScreeningsID:
+          type: integer
+          minimum: 1
+          example: 1
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        MoviesID:
+          type: integer
+          minimum: 1
+          example: 1
+        Projection_Date:
+          type: string
+          format: date
+          example: '2027-01-10'
+        Start_time:
+          type: string
+          description: MySQL DATETIME in YYYY-MM-DD HH:MM:SS format, without a timezone suffix.
+          example: '2027-01-10 13:00:00'
+        price:
+          type: string
+          description: DECIMAL value returned as a JSON string.
+          example: '10.00'
+      required:
+        - ScreeningsID
+        - AuditoriumsID
+        - MoviesID
+        - Projection_Date
+        - Start_time
+        - price
+    CreateScreeningRequest:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        MoviesID:
+          type: integer
+          minimum: 1
+          example: 1
+        Projection_Date:
+          type: string
+          format: date
+          example: '2027-01-10'
+        Start_time:
+          type: string
+          description: MySQL DATETIME in YYYY-MM-DD HH:MM:SS format, without a timezone suffix.
+          example: '2027-01-10 13:00:00'
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 10.0
+      required:
+        - AuditoriumsID
+        - MoviesID
+        - Projection_Date
+        - Start_time
+        - price
+      additionalProperties: false
+      description: Create request using database field names. The generated ID is omitted.
+    UpdateScreeningRequest:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        MoviesID:
+          type: integer
+          minimum: 1
+          example: 1
+        Projection_Date:
+          type: string
+          format: date
+          example: '2027-01-10'
+        Start_time:
+          type: string
+          description: MySQL DATETIME in YYYY-MM-DD HH:MM:SS format, without a timezone suffix.
+          example: '2027-01-10 13:00:00'
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 10.0
+      additionalProperties: false
+      description: Supply only the fields to update.
+    Seat:
+      type: object
+      properties:
+        SeatsID:
+          type: integer
+          minimum: 1
+          example: 1
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Row_No:
+          type: string
+          maxLength: 10
+          example: A
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 8
+        Is_Premium:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 0 = standard seat; 1 = premium seat.
+          example: 0
+      required:
+        - SeatsID
+        - AuditoriumsID
+        - Row_No
+        - Seat_Num
+        - Is_Premium
+    CreateSeatRequest:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Row_No:
+          type: string
+          maxLength: 10
+          example: A
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 8
+        Is_Premium:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 0 = standard seat; 1 = premium seat.
+          example: 0
+      required:
+        - AuditoriumsID
+        - Row_No
+        - Seat_Num
+        - Is_Premium
+      additionalProperties: false
+      description: Create request using database field names. The generated ID is omitted.
+    UpdateSeatRequest:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Row_No:
+          type: string
+          maxLength: 10
+          example: A
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 8
+        Is_Premium:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 0 = standard seat; 1 = premium seat.
+          example: 0
+      additionalProperties: false
+      description: Supply only the fields to update.
+    Ticket:
+      type: object
+      properties:
+        TicketID:
+          type: integer
+          minimum: 1
+          example: 1
+        ScreeningsID:
+          type: integer
+          minimum: 1
+          example: 1
+        UsersID:
+          type: integer
+          minimum: 1
+          example: 4
+        Username:
+          type: string
+          maxLength: 60
+          example: demo_customer
+        Title:
+          type: string
+          example: Dune Part Three
+        Price:
+          type: string
+          description: DECIMAL value returned as a JSON string.
+          example: '10.00'
+        Projection_Time:
+          type: string
+          description: MySQL DATETIME in YYYY-MM-DD HH:MM:SS format, without a timezone suffix.
+          example: '2027-01-10 13:00:00'
+        Row_Num:
+          type: string
+          maxLength: 10
+          example: B
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 5
+      required:
+        - TicketID
+        - ScreeningsID
+        - UsersID
+        - Username
+        - Title
+        - Price
+        - Projection_Time
+        - Row_Num
+        - Seat_Num
+    OccupiedSeat:
+      type: object
+      properties:
+        Row_Num:
+          type: string
+          maxLength: 10
+          example: A
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 1
+      required:
+        - Row_Num
+        - Seat_Num
+    CreateTicketRequest:
+      oneOf:
+        - $ref: '#/components/schemas/SingleTicketRequest'
+        - $ref: '#/components/schemas/MultipleTicketRequest'
+    SingleTicketRequest:
+      type: object
+      properties:
+        ScreeningsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Row_Num:
+          type: string
+          maxLength: 10
+          example: D
+        Seat_Num:
+          type: integer
+          minimum: 1
+          example: 8
+      required:
+        - ScreeningsID
+        - Row_Num
+        - Seat_Num
+      additionalProperties: false
+      description: UsersID is assigned from the authenticated customer JWT. Username, Title, Price and
+        Projection_Time are assigned by the server. Choose an available seat in the screening auditorium.
+    MultipleTicketRequest:
+      type: object
+      properties:
+        ScreeningsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Seats:
+          type: array
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/OccupiedSeat'
+          example:
+            - Row_Num: C
+              Seat_Num: 3
+            - Row_Num: C
+              Seat_Num: 4
+      required:
+        - ScreeningsID
+        - Seats
+      additionalProperties: false
+      description: All seats are purchased together or none are purchased. Prices and the customer
+        are determined by the backend.
+        ImportMovieRequest:
+      type: object
+      properties:
+        imdbID:
+          type: string
+          description: IMDb title identifier.
+          example: tt0133093
+        Screening:
+          $ref: '#/components/schemas/FirstScreeningRequest'
+      required:
+        - imdbID
+      additionalProperties: false
+
+    FirstScreeningRequest:
+      type: object
+      properties:
+        AuditoriumsID:
+          type: integer
+          minimum: 1
+          example: 1
+        Projection_Date:
+          type: string
+          format: date
+          example: '2027-01-20'
+        Start_time:
+          type: string
+          example: '2027-01-20 18:00:00'
+        price:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+          example: 12.0
+      required:
+        - AuditoriumsID
+        - Projection_Date
+        - Start_time
+        - price
+      additionalProperties: false
+    OMDbSearchItem:
+      type: object
+      properties:
+        Title:
+          type: string
+          example: The Matrix
+        Year:
+          type: string
+          example: '1999'
+        imdbID:
+          type: string
+          description: IMDb title identifier.
+          example: tt0133093
+        Type:
+          type: string
+          example: movie
+        Poster:
+          type: string
+          example: N/A
+      required:
+        - Title
+        - imdbID
+    OMDbSearchResult:
+      type: object
+      properties:
+        Search:
+          type: array
+          items:
+            $ref: '#/components/schemas/OMDbSearchItem'
+        totalResults:
+          type: string
+          example: '1'
+        Response:
+          type: string
+          example: 'True'
+        Error:
+          type: string
+          example: Movie not found!
+    OMDbMovieDetails:
+      type: object
+      properties:
+        Title:
+          type: string
+          example: The Matrix
+        Year:
+          type: string
+          example: '1999'
+        Rated:
+          type: string
+        Released:
+          type: string
+        Runtime:
+          type: string
+          example: 136 min
+        Genre:
+          type: string
+          example: Action, Sci-Fi
+        Director:
+          type: string
+        Writer:
+          type: string
+        Actors:
+          type: string
+        Plot:
+          type: string
+        Language:
+          type: string
+        Country:
+          type: string
+        Awards:
+          type: string
+        Poster:
+          type: string
+        Metascore:
+          type: string
+        imdbRating:
+          type: string
+        imdbVotes:
+          type: string
+        imdbID:
+          type: string
+          example: tt0133093
+        Type:
+          type: string
+          example: movie
+        DVD:
+          type: string
+        BoxOffice:
+          type: string
+        Production:
+          type: string
+        Website:
+          type: string
+        Response:
+          type: string
+          example: 'True'
+        Error:
+          type: string
+        Ratings:
+          type: array
+          items:
+            type: object
+            properties:
+              Source:
+                type: string
+                example: Internet Movie Database
+              Value:
+                type: string
+                example: 8.7/10
+            required:
+              - Source
+              - Value
+      description: OMDb fields are strings, including ratings and runtime; Ratings is an array. Available
+        fields depend on the result.
+  responses:
+    ScreeningConflict:
+      description: >
+        The auditorium has an overlapping screening,
+        the movie already exists, or the screening
+        has purchased tickets and cannot be modified.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false      
+            message: This auditorium is occupied during the selected screening time.
+    BadRequest:
+      description: Invalid or missing input.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: Missing required field.
+    Unauthorized:
+      description: Missing, invalid or expired bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: Authorization token is missing.
+    Forbidden:
+      description: Authenticated, but the role or ownership check failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: Insufficient permissions.
+    NotFound:
+      description: Requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: Resource not found.
+    SeatConflict:
+      description: The seat has already been booked for this screening.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: This seat has already been booked.
+    InternalError:
+      description: An unexpected backend error occurred.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: An internal server error occurred.
